@@ -201,6 +201,7 @@ p { color: var(--mid); }
 .about-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 72px; align-items: center; }
 .about-image { position: relative; }
 .image-frame { border-radius: 20px; overflow: hidden; background: var(--tan); aspect-ratio: 3/4; max-width: 340px; }
+.about-photo { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
 .image-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 40px; }
 .image-placeholder svg { width: 130px; height: 130px; }
 .image-placeholder p { font-family: var(--font-serif); font-size: 1rem; font-style: italic; color: var(--tan-dark); text-align: center; }
@@ -458,13 +459,7 @@ select { appearance: none; cursor: pointer; }
   <div class="container about-grid">
     <div class="about-image fade-up">
       <div class="image-frame">
-        <div class="image-placeholder">
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="100" cy="72" r="46" fill="#c9b99a" opacity="0.45"/>
-            <ellipse cx="100" cy="178" rx="68" ry="46" fill="#c9b99a" opacity="0.35"/>
-          </svg>
-          <p>Cecilia Williams, LPC</p>
-        </div>
+        <img src="cecilia.png" alt="Cecilia Williams, LPC" class="about-photo" />
       </div>
       <div class="about-badge">
         <strong>LPC #93510</strong>
