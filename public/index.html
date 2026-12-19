@@ -695,6 +695,7 @@ select { appearance: none; cursor: pointer; }
         <label for="f-message">Message</label>
         <textarea id="f-message" name="message" rows="4" placeholder="Tell us a bit about what you're looking for…"></textarea>
       </div>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;" />
       <button type="submit" class="btn-primary btn-full" id="submit-btn">Send Message</button>
       <p class="form-note">All messages are confidential and typically answered within 1 business day.</p>
     </form>
@@ -967,18 +968,29 @@ const obs = new IntersectionObserver(entries => {
 }, { threshold: 0.1 });
 document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
 
-document.getElementById('contact-form').addEventListener('submit', e => {
+document.getElementById('contact-form').addEventListener('submit', async e => {
   e.preventDefault();
+  const form = e.target;
   const btn = document.getElementById('submit-btn');
-  btn.textContent = 'Message Sent!';
-  btn.style.background = '#5a7d67';
+  btn.textContent = 'Sending…';
   btn.disabled = true;
+  let ok = false;
+  try {
+    const res = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    ok = res.ok;
+  } catch (_) {}
+  btn.textContent = ok ? 'Message Sent!' : 'Something went wrong — please email us directly';
+  btn.style.background = ok ? '#5a7d67' : '#a65a5a';
+  if (ok) form.reset();
   setTimeout(() => {
     btn.textContent = 'Send Message';
     btn.style.background = '';
     btn.disabled = false;
-    e.target.reset();
-  }, 3000);
+  }, ok ? 3000 : 5000);
 });
 </script>
 
