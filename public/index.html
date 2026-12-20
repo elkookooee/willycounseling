@@ -234,8 +234,8 @@ p { color: var(--mid); }
 .pillar:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
 .pillar-icon { width: 52px; height: 52px; background: rgba(122,158,135,0.14); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; color: var(--sage-dark); }
 .pillar-icon svg { width: 26px; height: 26px; }
-.pillar-art { display: flex; justify-content: center; align-items: center; height: 160px; margin-bottom: 22px; }
-.pillar-img { max-height: 150px; max-width: 100%; object-fit: contain; }
+.pillar-art { display: flex; justify-content: center; align-items: center; height: 210px; margin-bottom: 22px; background: var(--sage); border-radius: 16px; padding: 12px; }
+.pillar-img { max-height: 200px; max-width: 100%; object-fit: contain; }
 .pillar h3 { margin-bottom: 12px; }
 .pillar p { font-size: 0.93rem; line-height: 1.7; }
 
@@ -504,7 +504,7 @@ select { appearance: none; cursor: pointer; }
       </div>
       <div class="pillar fade-up">
         <div class="pillar-art">
-          <canvas id="hands-canvas" style="width:100%;max-width:200px;display:block;margin:0 auto;"></canvas>
+          <canvas id="hands-canvas" style="width:100%;max-width:260px;max-height:200px;object-fit:contain;display:block;margin:0 auto;"></canvas>
         </div>
         <h3>Therapeutic Relationship</h3>
         <p>The bond between you and your therapist should model a healthy, safe, and secure relationship — one that provides a template for all your relationships.</p>
@@ -765,17 +765,13 @@ function stripWhite(img, canvas) {
   const d = ctx.getImageData(0, 0, W, H);
   for (let i = 0; i < d.data.length; i += 4) {
     const b = (d.data[i] * 0.299 + d.data[i+1] * 0.587 + d.data[i+2] * 0.114);
-    // Hard cutoff: bright = transparent, dark = fully opaque
-    if (b > 160) {
-      d.data[i+3] = 0;
-    } else {
-      // Boost contrast on lines themselves
-      const darken = Math.round(b * 0.5);
-      d.data[i]   = darken;
-      d.data[i+1] = darken;
-      d.data[i+2] = darken;
-      d.data[i+3] = 255;
-    }
+    // Soft alpha ramp keeps anti-aliased edges (thin lines stay visible); lines rendered dark
+    const t = Math.max(0, Math.min(1, (235 - b) / 105));
+    const a = Math.min(255, Math.round(Math.pow(t, 0.6) * 255 * 1.15));
+    d.data[i]   = 255;
+    d.data[i+1] = 255;
+    d.data[i+2] = 255;
+    d.data[i+3] = a;
   }
   ctx.putImageData(d, 0, 0);
 }
@@ -792,7 +788,7 @@ function stripWhite(img, canvas) {
 // Replace .pillar-img elements with canvases
 document.querySelectorAll('.pillar-img').forEach(function(img) {
   const canvas = document.createElement('canvas');
-  canvas.style.cssText = 'max-height:150px;max-width:100%;object-fit:contain;display:block;margin:0 auto;';
+  canvas.style.cssText = 'max-height:200px;max-width:100%;object-fit:contain;display:block;margin:0 auto;';
   function go() {
     stripWhite(img, canvas);
     img.replaceWith(canvas);
